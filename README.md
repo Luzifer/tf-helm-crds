@@ -57,6 +57,15 @@ CRD also deletes its custom resources. Before upgrading or rolling back, check
 the chart's CRD migration instructions, especially if the CRD versions or
 storage schema changed.
 
+### Field ownership conflicts
+
+`force_field_manager` is a boolean module input that defaults to `false`.
+With the default, Kubernetes rejects Server-Side Apply requests that change
+fields owned by another field manager. Set `force_field_manager = true` in the
+module block to overwrite conflicting field values and take ownership of those
+fields. This setting applies to all CRDs managed by that module instance.
+[Kubernetes Server-Side Apply conflicts](https://kubernetes.io/docs/reference/using-api/server-side-apply/#conflicts)
+
 ## Adopt CRDs already installed by Helm
 
 If Helm already installed the CRDs, set `skip_crds = true` and import them into
@@ -83,3 +92,8 @@ Review the saved plan before applying. OpenTofu can update the imported CRDs in
 the same apply if the manifests differ. After the import succeeds, remove the
 import block, bump `chart_version` in the module to the target version, and
 review and apply the upgrade in a separate plan.
+
+A successful import leaves Kubernetes field ownership in place. The first
+change after import can therefore fail with a field ownership conflict. Set
+`force_field_manager = true` in the module block before applying changes that
+need to take ownership of fields still managed by another field manager.

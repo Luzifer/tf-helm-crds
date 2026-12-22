@@ -31,4 +31,8 @@ data "helm_template" "chart" {
 resource "kubernetes_manifest" "crds" {
   for_each = local.crds
   manifest = each.value
+
+  field_manager {
+    force_conflicts = var.force_field_manager
+  }
 }
